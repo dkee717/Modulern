@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Modulern — Educator Portal</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;500;600;700;800;900&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body, #root { height: 100%; width: 100%; }
+  body { font-family: 'DM Sans', sans-serif; background: #F5F6F8; -webkit-font-smoothing: antialiased; }
+  select, textarea, input { font-family: 'DM Sans', sans-serif; }
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: #CDD4E6; border-radius: 3px; }
+</style>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+<script src="../assets/supabase-config.js"></script>
+<script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+<script type="text/babel" src="Sidebar.jsx"></script>
+<script type="text/babel" src="Dashboard.jsx"></script>
+<script type="text/babel" src="UploadModal.jsx"></script>
+<script type="text/babel" src="Profile.jsx"></script>
+</head>
+<body>
+<div id="root"></div>
+<script type="text/babel">
+const INITIAL_LESSONS = [
+  { title: 'Introduction to Algebra', type: 'video', meta: 'algebra-intro.mp4 · 3 days ago', views: 847 },
+  { title: 'Khan Academy: The Water Cycle', type: 'link', meta: 'khanacademy.org · 1 week ago', views: 312 },
+  { title: 'Photosynthesis Explained', type: 'video', meta: 'photosynthesis.mp4 · 2 weeks ago', views: 81 },
+];
+
+const Settings = () => {
+  const settingsStyles = {
+    root: { flex: 1, display: 'flex', flexDirection: 'column', background: '#F5F6F8' },
+    header: { background: '#fff', borderBottom: '1px solid #E2E5EC', padding: '18px 28px' },
+    pageTitle: { fontFamily: "'Nunito', sans-serif", fontSize: 22, fontWeight: 800, color: '#152340' },
+    pageSubtitle: { fontSize: 13, color: '#6B7385', marginTop: 2 },
+    body: { padding: 28, maxWidth: 600 },
+    card: { background: '#fff', borderRadius: 10, border: '1px solid #E2E5EC', boxShadow: '0 2px 8px rgba(21,35,64,.08)', padding: 24, marginBottom: 20 },
+    cardTitle: { fontFamily: "'Nunito', sans-serif", fontSize: 15, fontWeight: 700, color: '#152340', marginBottom: 12 },
+    row: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '12px 0', borderBottom: '1px solid #F5F6F8' },
+    rowLabel: { fontSize: 14, fontWeight: 500, color: '#152340' },
+    rowSub: { fontSize: 12, color: '#8E97A8', marginTop: 2 },
+    toggle: { width: 40, height: 22, borderRadius: 11, background: '#152340', position: 'relative', cursor: 'pointer' },
+    toggleDot: { width: 16, height: 16, borderRadius: '50%', background: '#fff', position: 'absolute', top: 3, right: 3, transition: 'right 150ms' },
+  };
+  return (
+    <div style={settingsStyles.root}>
+      <div style={settingsStyles.header}>
+        <div style={settingsStyles.pageTitle}>Settings</div>
+        <div style={settingsStyles.pageSubtitle}>Manage your account and notification preferences</div>
+      </div>
+      <div style={settingsStyles.body}>
+        <div style={settingsStyles.card}>
+          <div style={settingsStyles.cardTitle}>Notifications</div>
+          {[
+            { label: 'New view on your lesson', sub: 'Get notified when a student watches your content', on: true },
+            { label: 'Weekly summary email', sub: 'A digest of your content performance each week', on: true },
+            { label: 'Platform announcements', sub: 'News and updates from Modulern', on: false },
+          ].map((item, i) => (
+            <div key={i} style={{ ...settingsStyles.row, borderBottom: i < 2 ? '1px solid #F5F6F8' : 'none' }}>
+              <div>
+                <div style={settingsStyles.rowLabel}>{item.label}</div>
+                <div style={settingsStyles.rowSub}>{item.sub}</div>
+              </div>
+              <div style={{ ...settingsStyles.toggle, background: item.on ? '#152340' : '#CDD4E6' }}>
+                <div style={{ ...settingsStyles.toggleDot, right: item.on ? 3 : undefined, left: item.on ? undefined : 3 }}></div>
+              </div>
+            </div>
+          ))}
+        </div>
+        <div style={settingsStyles.card}>
+          <div style={settingsStyles.cardTitle}>Account</div>
+          <div style={{ ...settingsStyles.row, borderBottom: '1px solid #F5F6F8' }}>
+            <div><div style={settingsStyles.rowLabel}>Email address</div><div style={settingsStyles.rowSub}>maria@example.com</div></div>
+            <span style={{ fontSize: 12, color: '#536890', cursor: 'pointer', fontWeight: 600 }}>Change</span>
+          </div>
+          <div style={{ ...settingsStyles.row, borderBottom: 'none' }}>
+            <div><div style={settingsStyles.rowLabel}>Password</div><div style={settingsStyles.rowSub}>Last changed 3 months ago</div></div>
+            <span style={{ fontSize: 12, color: '#536890', cursor: 'pointer', fontWeight: 600 }}>Update</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+const App = () => {
+  const [screen, setScreen] = React.useState('dashboard');
+  const [showUpload, setShowUpload] = React.useState(false);
+  const [lessons, setLessons] = React.useState(INITIAL_LESSONS);
+  const [user, setUser] = React.useState(null);
+
+  React.useEffect(() => {
+    (async () => {
+      const { data: { session } } = await window._supabase.auth.getSession();
+      if (!session) { window.location.replace('../login.html'); return; }
+
+      const { data: profile } = await window._supabase
+        .from('profiles')
+        .select('first_name, last_name, bio, subjects')
+        .eq('id', session.user.id)
+        .single();
+
+      setUser(profile
+        ? { name: profile.first_name + ' ' + profile.last_name, bio: profile.bio || '', subject: (profile.subjects || [])[0] || '', email: session.user.email }
+        : { name: session.user.email.split('@')[0], bio: '', subject: '', email: session.user.email }
+      );
+    })();
+  }, []);
+
+  const handleNavigate = (id) => {
+    if (id === 'upload') { setShowUpload(true); return; }
+    setScreen(id);
+  };
+
+  const handleSignOut = async () => {
+    await window._supabase.auth.signOut();
+    window.location.href = '../login.html';
+  };
+
+  const handleUploadSubmit = (lesson) => {
+    setLessons(prev => [lesson, ...prev]);
+    setScreen('dashboard');
+  };
+
+  const handleSaveProfile = (updated) => {
+    setUser(prev => ({ ...prev, ...updated }));
+  };
+
+  if (!user) return (
+    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', height: '100vh', background: '#F5F6F8' }}>
+      <div style={{ width: 32, height: 32, border: '3px solid #E2E5EC', borderTopColor: '#152340', borderRadius: '50%', animation: 'spin 0.7s linear infinite' }} />
+      <style>{`@keyframes spin { to { transform: rotate(360deg); } }`}</style>
+    </div>
+  );
+
+  return (
+    <div style={{ display: 'flex', height: '100vh', width: '100vw', overflow: 'hidden' }}>
+      <Sidebar active={screen} onNavigate={handleNavigate} user={user} onSignOut={handleSignOut} />
+      {screen === 'dashboard' && <Dashboard onUpload={() => setShowUpload(true)} lessons={lessons} />}
+      {screen === 'profile' && <Profile user={user} onSave={handleSaveProfile} />}
+      {screen === 'settings' && <Settings />}
+      {showUpload && <UploadModal onClose={() => setShowUpload(false)} onSubmit={handleUploadSubmit} />}
+    </div>
+  );
+};
+
+const root = ReactDOM.createRoot(document.getElementById('root'));
+root.render(<App />);
+</script>
+</body>
+</html>
